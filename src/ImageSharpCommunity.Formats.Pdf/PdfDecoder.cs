@@ -18,7 +18,9 @@ public class PdfDecoder : SpecializedImageDecoder<PdfDecoderOptions>
         ArgumentNullException.ThrowIfNull(options, nameof(options));
         ArgumentNullException.ThrowIfNull(stream, nameof(stream));
 
-        using var pdfDocument = new PdfDocument(stream);
+        var data = ReadPdf(stream);
+        using var pin = data.AsMemory().Pin();
+        using var pdfDocument = new PdfDocument(data);
         var firstPageOfPdf = pdfDocument?.Pages?.FirstOrDefault();
         ArgumentNullException.ThrowIfNull(firstPageOfPdf, nameof(firstPageOfPdf));
 
@@ -42,13 +44,30 @@ public class PdfDecoder : SpecializedImageDecoder<PdfDecoderOptions>
         ArgumentNullException.ThrowIfNull(options, nameof(options));
         ArgumentNullException.ThrowIfNull(stream, nameof(stream));
 
-        using var pdfDocument = new PdfDocument(stream);
+        var data = ReadPdf(stream);
+        using var pin = data.AsMemory().Pin();
+        using var pdfDocument = new PdfDocument(data);
         var firstPageOfPdf = pdfDocument?.Pages?.FirstOrDefault();
         ArgumentNullException.ThrowIfNull(firstPageOfPdf, nameof(firstPageOfPdf));
 
         var (width, height) = GetDimensions(firstPageOfPdf);
 
         return new ImageInfo(new(width, height), new());
+    }
+
+    // PDFium borrows this buffer until the document closes. Pin it before opening the document.
+    private static byte[] ReadPdf(Stream stream)
+    {
+        if (!stream.CanSeek)
+        {
+            using var buffer = new MemoryStream();
+            stream.CopyTo(buffer);
+            return buffer.ToArray();
+        }
+
+        var data = new byte[checked((int)(stream.Length - stream.Position))];
+        stream.ReadExactly(data);
+        return data;
     }
 
     private static (int width, int height) GetDimensions(PdfPage page)
