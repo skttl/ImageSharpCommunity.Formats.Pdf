@@ -20,7 +20,7 @@
 		<RepositoryUrl>https://github.com/skttl/ImageSharpCommunity.Formats.Pdf</RepositoryUrl>
 		<RootNamespace>ImageSharpCommunity.Formats.Pdf</RootNamespace>
 		<Title>PDF Decoder for ImageSharp</Title>
-		<Version>4.0.0</Version>
+		<Version>4.0.1</Version>
 	</PropertyGroup>
 
 	<ItemGroup>
