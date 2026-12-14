@@ -8,7 +8,7 @@ Image decoder for PDF files for [ImageSharp](https://docs.sixlabors.com/articles
 
 ## Compatibility
 
-Version 4.0.0 targets .NET 8 or later and ImageSharp 4. The package major version follows ImageSharp. Use version 0.2.0 for ImageSharp 3.
+Version 4.x targets .NET 8 or later and ImageSharp 4. For ImageSharp 3, including Umbraco 17, use the latest 0.2.x release.
 
 An assembly-scoped Six Labors Community license is included in `sixlabors.lic` and configured through `Directory.Build.props` for building the PDF library locally and in CI. It expires on 2028-02-10. Six Labors permits publishing assembly-scoped Community licenses.
 
@@ -47,10 +47,12 @@ More info <https://docs.sixlabors.com/articles/imagesharp/configuration.html>
 
 ## Usage in Umbraco
 
-To use in Umbraco, you must inject the configuration in an appropriate manor, eg. in a Composer.
+Register the PDF format at startup in an Umbraco composer. Umbraco uses `SixLabors.ImageSharp.Configuration.Default` for image processing.
 
-```
+```csharp
+using ImageSharpCommunity.Formats.Pdf;
 using Umbraco.Cms.Core.Composing;
+using Umbraco.Cms.Core.DependencyInjection;
 
 namespace MyUmbracoProject;
 
@@ -58,14 +60,10 @@ public class PdfFormatComposer : IComposer
 {
     public void Compose(IUmbracoBuilder builder)
     {
-        var config = SixLabors.ImageSharp.Configuration.Default.Clone();
-        config.Configure(new ImageSharpCommunity.Formats.Pdf.PdfConfigurationModule());
+        SixLabors.ImageSharp.Configuration.Default.Configure(new PdfConfigurationModule());
     }
 }
-
 ```
-
-This will be picked up by Umbraco when starting the website, and adds the necessary configuration.
 
 ## License
 [MIT](LICENSE)
